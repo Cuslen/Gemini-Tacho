@@ -27,6 +27,7 @@ GREY = (90, 90, 90, 255)
 COLORS = {"green": (30, 132, 73, 255), "yellow": (214, 137, 16, 255),
           "red": (192, 57, 43, 255)}
 STEPS_SHOWN = 8
+NEW_CHAT_FROM = 25  # after ~25 compactions the model drifts - time for a fresh chat
 
 
 def level(share):
@@ -83,6 +84,15 @@ def chat_id(path):
     return os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(path))))[:8]
 
 
+def compactions(cid):
+    """How often this chat was compacted so far, according to compactions.txt."""
+    try:
+        with open(gt.LOG_FILE, encoding="utf-8") as f:
+            return sum(1 for z in f if f"chat {cid} " in z)
+    except OSError:
+        return 0
+
+
 class Tacho:
     def __init__(self):
         self.root = tk.Tk()
@@ -106,6 +116,15 @@ class Tacho:
             with open(gt.LOG_FILE, "a", encoding="utf-8") as f:
                 f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  chat {chat_id(path)}  "
                         f"{fmt(before)} -> {fmt(tokens)}\n")
+            n = compactions(chat_id(path))
+            if n == NEW_CHAT_FROM:  # alert once, exactly when the limit is reached
+                text = (f"This chat has now been compacted {n} times. Time for a fresh chat - "
+                        f"tell Gemini to save what matters first.")
+                try:
+                    self.icon.notify(text, "Gemini-Tacho: new chat")
+                except Exception:
+                    pass
+                self.alert_window(f"{text}\n\nAlert at {time.strftime('%H:%M')}")
 
     def red_alert(self, path, tokens, share):
         """Alert once per chat when the tacho turns red - the colour alone is
@@ -154,7 +173,10 @@ class Tacho:
                 self.icon.icon = ring(share, COLORS[level(share)])
                 self.red_alert(path, tokens, share)
                 age = int(time.time() - mtime)
-                self.icon.title = f"Gemini: {fmt(tokens)} tokens ({share:.0%}) · {age_text(age)}"
+                n = compactions(chat_id(path))
+                hint = " - new chat!" if n >= NEW_CHAT_FROM else ""
+                self.icon.title = (f"Gemini: {fmt(tokens)} tokens ({share:.0%}) · {n}× compacted"
+                                   f"{hint} · {age_text(age)}")
         except Exception as exc:  # the tacho must never crash
             self.icon.title = f"Gemini-Tacho: {type(exc).__name__}"
         self.ensure_icon()
@@ -192,6 +214,7 @@ class Tacho:
             f"  new input:   {fmt(s['input_tokens']):>10}",
             f"  output:      {fmt(s['output_tokens']):>10}",
             f"Chat {chat_id(path)} · last step {s['step_index']} · {age_text(age)}",
+            f"Compacted:     {compactions(chat_id(path))}× in this chat (fresh chat from {NEW_CHAT_FROM})",
             f"Colors: yellow from {fmt(int(gt.YELLOW_FROM * gt.WINDOW))}, red from {fmt(int(gt.RED_FROM * gt.WINDOW))}",
             "",
             "Last steps (total / growth):",

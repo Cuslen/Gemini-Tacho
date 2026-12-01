@@ -43,6 +43,11 @@ content and sends nothing anywhere.
 When the count suddenly drops below 60 % in the same chat, a compaction happened; both versions log
 this to `compactions.txt` next to the script (kept out of the repo by `.gitignore`).
 
+The tray version also counts these per chat: the tooltip shows e.g. `· 12× compacted`, the details window
+has a "Compacted" line. In our experience the model drifts after many compactions, so at **25** the tooltip
+adds "new chat!" and you get one balloon + red window as a nudge to start a fresh chat
+(`NEW_CHAT_FROM` at the top of `gemini_tacho_tray.py`).
+
 ## Thresholds
 
 In October 2026 the last value before an automatic compaction was measured between **243,696 and 265,166**
@@ -86,6 +91,7 @@ pythonw gemini_tacho_tray.py
 
 ## Changelog
 
+- **1.0.4** – Tray version: counts compactions per chat (tooltip + details) and suggests a fresh chat after 25.
 - **1.0.3** – Optional second threshold line in `gemini_tacho.py` (`WINDOW = 524_288`) for the higher auto-compaction point seen since Antigravity 2.32.1 (see Thresholds).
 - **1.0.2** – Tray version: restores its icon when Windows loses it (e.g. after the monitors went to standby and the taskbar was rebuilt).
 - **1.0.1** – Tray version: alert (balloon + red window until OK) when the tacho turns red, once per chat.
