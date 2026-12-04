@@ -67,6 +67,11 @@ than removed. One case only; if you see more, please open an issue. If you want 
 point, swap to the commented line `WINDOW = 524_288` at the top of `gemini_tacho.py` (since 1.0.3). Note that the compaction step itself reads
 the whole chat once without cache, so compacting late is more expensive than compacting early.
 
+**Confirmed (December 2026, Antigravity 2.38.0):** Antigravity now has its own context indicator (off by default,
+Settings → Appearance / Advanced). With Gemini 4 Hydrogen it shows a window of **512K tokens**, and its number
+matches the tacho exactly (297.9K vs. 297,878 in the same chat). The tacho is still useful for the colours, the
+red alert and the compaction counter.
+
 ## Start
 
 ```
@@ -86,7 +91,7 @@ pythonw gemini_tacho_tray.py
 ## Caveats
 
 - The transcript format is **not documented** by Google. An Antigravity update can change it and break the tacho.
-- Tested on Windows 11 with Antigravity up to v2.37.0 only.
+- Tested on Windows 11 with Antigravity up to v2.38.0 only.
 - Not affiliated with Google. "Gemini" and "Antigravity" are trademarks of Google.
 
 ## Changelog
